@@ -3,63 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>نظام إدارة المكتبة</title>
 <style>
-:root{--main:#6d28d9;--dark:#1e1b4b;--accent:#f59e0b}
+:root{--main:#4c1d95;--main2:#7c3aed;--dark:#161233;--accent:#c9a227;--ink:#20242f;--muted:#6b7280;--line:#e9e6f4;--bg:#f6f5fb}
 *{box-sizing:border-box}
-body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f5f3ff;color:#1f2937;padding-bottom:74px}
-header{background:linear-gradient(135deg,var(--dark),var(--main));color:#fff;padding:20px 16px;text-align:center}
-header h1{margin:0;font-size:21px}
-header p{margin:6px 0 0;font-size:13px;opacity:.9}
-.stats{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
-.stat{flex:1 1 40%;background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
-.stat b{display:block;font-size:24px;color:var(--main)}
-.stat span{font-size:13px;color:#64748b}
-.stat.red b{color:#b91c1c}
-main{padding:0 12px}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Cairo',Tahoma,Arial,sans-serif;margin:0;background:var(--bg);color:var(--ink);padding-bottom:88px;-webkit-font-smoothing:antialiased}
+header{position:relative;overflow:hidden;background:linear-gradient(140deg,#191239 0%,#3b1a7a 45%,#6d28d9 100%);color:#fff;padding:28px 18px 24px;text-align:center}
+header:before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(201,162,39,.35),transparent);top:-90px;left:-60px;pointer-events:none}
+header h1{position:relative;margin:0;font-size:21px;font-weight:800;letter-spacing:.3px}
+header p{position:relative;margin:8px 0 0;font-size:12.5px;opacity:.8;font-weight:400}
+header button{position:relative}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 14px 4px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px 12px;text-align:center;box-shadow:0 8px 20px rgba(25,18,57,.05)}
+.stat b{display:block;font-size:25px;font-weight:800;color:var(--main);line-height:1.1}
+.stat span{display:block;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.stat.red b{color:#b42318}
+main{padding:0 14px}
 .page{display:none}
 .page.active{display:block}
-.box{background:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.box h2{margin:0 0 10px;font-size:18px;color:var(--main)}
-.box h3{margin:14px 0 6px;font-size:15px;color:var(--dark)}
-input,select{padding:12px;margin:5px 0;width:100%;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
-label{font-size:13px;color:#64748b;display:block;margin-top:8px}
-button{padding:12px;margin:6px 0;width:100%;font-size:16px;border:0;border-radius:10px;background:var(--main);color:#fff;font-weight:bold}
-button.red{background:#b91c1c}
-button.ghost{background:#e2e8f0;color:#334155}
-button.small{width:auto;padding:6px 12px;font-size:14px;margin:0}
-ul{padding:0;margin:8px 0}
-li{background:#f1f5f9;margin:6px 0;padding:10px 12px;border-radius:10px;list-style:none;border-right:4px solid #94a3b8}
-li.ok{border-right-color:#16a34a}
-li.no{border-right-color:#f59e0b}
-li.late{color:#b91c1c;font-weight:bold;background:#fee2e2;border-right-color:#b91c1c}
-li.done{border-right-color:#16a34a;background:#f0fdf4}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(25,18,57,.05)}
+.box h2{margin:0 0 12px;font-size:17px;font-weight:800;color:var(--dark)}
+.box h3{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--main)}
+input,select{width:100%;padding:13px 14px;margin:6px 0;font-size:15px;font-family:inherit;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;background:#fbfaff}
+input:focus,select:focus{outline:none;border-color:var(--main2);background:#fff;box-shadow:0 0 0 3px rgba(124,58,237,.13)}
+label{display:block;margin-top:10px;font-size:12px;color:var(--muted)}
+button{width:100%;padding:14px;margin:8px 0;font-size:15px;font-family:inherit;font-weight:700;color:#fff;border:0;border-radius:13px;background:linear-gradient(135deg,#4c1d95,#7c3aed);box-shadow:0 8px 18px rgba(76,29,149,.22);cursor:pointer}
+button:active{opacity:.92}
+button.red{background:linear-gradient(135deg,#9f1239,#dc2626);box-shadow:0 8px 18px rgba(159,18,57,.2)}
+button.ghost{background:#f2eefc;color:#4c1d95;box-shadow:none}
+button.small{width:auto;padding:7px 14px;margin:0;font-size:12.5px;border-radius:999px;box-shadow:none}
+button.small.ghost{background:#f2eefc;color:#4c1d95}
+button.small.red{background:#fdeaea;color:#b42318}
+button.small:not(.ghost):not(.red){background:linear-gradient(135deg,#15803d,#22c55e);box-shadow:none}
+ul{padding:0;margin:10px 0}
+li{list-style:none;background:#fbfaff;border:1px solid var(--line);border-right:4px solid #c9c4e0;border-radius:14px;margin:8px 0;padding:12px 13px}
+li.ok{border-right-color:#22c55e;background:#f6fdf8}
+li.no{border-right-color:#f59e0b;background:#fffbf2}
+li.late{background:#fff6f6;border-right-color:#dc2626;color:#b42318;font-weight:700}
+li.done{border-right-color:#22c55e;background:#f6fdf8}
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.btns{display:flex;gap:6px}
-.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
-.tabs div{flex:1;text-align:center;padding:13px 2px;font-size:12px;color:#64748b;font-weight:bold}
-.tabs div.active{color:var(--main);border-top:3px solid var(--main);background:#f5f3ff}
-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
-th,td{border:1px solid #cbd5e1;padding:6px 5px;text-align:right}
-th{background:#ede9fe;color:#4c1d95;font-size:12px}
-tr:nth-child(even) td{background:#faf8ff}
-.sum{margin-top:10px;font-size:13px;font-weight:bold;color:var(--dark)}
-.phdr{border-bottom:2px solid var(--main);margin-bottom:10px;padding-bottom:6px}
-.phdr h2{margin:0;font-size:17px;color:var(--dark)}
-.phdr p{margin:3px 0 0;font-size:12px;color:#64748b}
-@media print{header,.stats,.tabs,button,input,select,.noprint,#login{display:none!important}.page{display:none!important}#p5{display:block!important}body{background:#fff;padding:0}main{padding:0}.box{box-shadow:none;padding:0;margin:0}}
-.fine{font-size:13px;display:block}
-#login{position:fixed;inset:0;background:linear-gradient(160deg,var(--dark),var(--main));z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
-#login .card{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;text-align:center}
-#login h1{margin:0 0 4px;color:var(--dark);font-size:22px}
-#login p{margin:0 0 14px;color:#64748b;font-size:14px}
-#logout{background:var(--accent);color:#1e1b4b;width:auto;padding:6px 14px;font-size:13px;margin-top:10px}
-.badge{background:#ede9fe;color:var(--main);border-radius:20px;padding:2px 10px;font-size:12px;white-space:nowrap}
-.badge.g{background:#dcfce7;color:#166534}
-.badge.a{background:#fef3c7;color:#92400e}
-.meta{display:block;font-size:12px;color:#64748b;margin-top:3px}
-.tit{font-weight:bold}
-.fakebtn{display:block;text-align:center;padding:12px;margin:6px 0;border-radius:10px;background:#e2e8f0;color:#334155;font-weight:bold;font-size:16px;cursor:pointer}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.tit{font-weight:700}
+.meta{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);font-weight:400}
+.fine{font-size:12.5px;display:block}
+.sum{margin-top:12px;font-size:13px;font-weight:700;color:var(--dark)}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(25,18,57,.08)}
+.tabs div{flex:1;position:relative;text-align:center;padding:13px 2px 12px;font-size:11.5px;font-weight:700;color:#8b88a3;cursor:pointer}
+.tabs div.active{color:var(--main)}
+.tabs div.active:after{content:"";position:absolute;top:0;left:24%;right:24%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#4c1d95,#a855f7)}
+table{width:100%;border-collapse:separate;border-spacing:0;margin-top:10px;font-size:12.5px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th{background:#f4f1fd;color:#4c1d95;font-size:11.5px;font-weight:700}
+tr:last-child td{border-bottom:0}
+tr:nth-child(even) td{background:#fcfbff}
+.phdr{border-bottom:2px solid var(--main);margin-bottom:12px;padding-bottom:8px}
+.phdr h2{margin:0;font-size:16px;color:var(--dark)}
+.phdr p{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.chart{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.crow{display:flex;align-items:center;gap:10px}
+.clabel{width:66px;flex:none;font-size:12px;font-weight:700;color:var(--muted)}
+.cbar{flex:1;height:14px;background:#f1eefb;border-radius:999px;overflow:hidden}
+.cfill{display:block;height:100%;border-radius:999px}
+.cval{width:24px;flex:none;font-size:12.5px;font-weight:800;color:var(--dark);text-align:left}
+.chartnote{margin:10px 0 0;font-size:11.5px;color:var(--muted)}
+#pbody{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#pbody table{min-width:520px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap;background:#efe9fd;color:#5b21b6}
+.badge.g{background:#e7f8ee;color:#15803d}
+.badge.a{background:#fef4e6;color:#a16207}
+.fakebtn{display:block;text-align:center;padding:12px;margin:6px 0;border-radius:12px;background:#f2eefc;color:#4c1d95;font-weight:700;font-size:15px;cursor:pointer}
+#logout{width:auto;margin-top:14px;padding:8px 18px;font-size:12.5px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;box-shadow:none}
+#login{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:22px;background:linear-gradient(160deg,#191239,#4c1d95)}
+#login .card{width:100%;max-width:380px;text-align:center;background:#fff;border-radius:22px;padding:26px 22px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+#login h1{margin:0 0 6px;font-size:21px;color:var(--dark);font-weight:800}
+#login p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+@media print{header,.stats,.tabs,button,input,select,.noprint,#login{display:none!important}.page{display:none!important}#p5{display:block!important}body{background:#fff;padding:0}main{padding:0}.box{box-shadow:none;border:0;padding:0;margin:0}}
 </style>
 </head>
 <body>
@@ -156,6 +177,11 @@ tr:nth-child(even) td{background:#faf8ff}
 <p style="font-size:12px;color:#64748b;margin:6px 0 0">الطباعة بتطلع الورقة من غير أزرار ولا قوائم. وملف الإكسل بيفتح في Excel أو Google Sheets.</p>
 </div>
 <div class="box">
+<h2>حالة النسخ</h2>
+<div class="chart" id="chart"></div>
+<p class="chartnote">النسب محسوبة من إجمالي نسخ الكتب المسجلة.</p>
+</div>
+<div class="box">
 <div class="phdr"><h2>نظام إدارة المكتبة</h2><p id="pmeta"></p></div>
 <div id="pbody"></div>
 <div class="sum" id="psum"></div>
@@ -182,14 +208,14 @@ var students = JSON.parse(localStorage.getItem("students")) || [];
 var loans = JSON.parse(localStorage.getItem("loans")) || [];
 
 if(localStorage.getItem("seeded") !== "1"){
-  books.push({title:"مقدمة في الخوارزميات", author:"توماس كورمن", cat:"علوم الحاسب", year:"2019", shelf:"A-12", copies:3});
-  books.push({title:"أساسيات البرمجة بلغة بايثون", author:"أحمد سالم", cat:"علوم الحاسب", year:"2021", shelf:"A-14", copies:2});
-  books.push({title:"قواعد البيانات وتصميمها", author:"محمد عبد الله", cat:"نظم المعلومات", year:"2020", shelf:"B-03", copies:2});
-  books.push({title:"شبكات الحاسب", author:"سارة حسن", cat:"هندسة", year:"2018", shelf:"B-07", copies:1});
-  books.push({title:"تاريخ مصر الحديث", author:"يوسف الشريف", cat:"أدب", year:"2017", shelf:"C-02", copies:2});
-  books.push({title:"مبادئ الإدارة", author:"ليلى منصور", cat:"أخرى", year:"2022", shelf:"D-01", copies:3});
-  books.push({title:"الرياضيات المتقطعة", author:"خالد إبراهيم", cat:"علوم", year:"2016", shelf:"A-05", copies:2});
-  books.push({title:"الأدب العربي الحديث", author:"نجيب محفوظ", cat:"أدب", year:"2015", shelf:"E-09", copies:1});
+  books.push({title:"تحليل وتصميم نظم المعلومات", author:"ريم فؤاد", cat:"نظم المعلومات", year:"2020", shelf:"A-12", copies:3});
+  books.push({title:"نظم قواعد البيانات", author:"محمد عبد الله", cat:"نظم المعلومات", year:"2019", shelf:"A-14", copies:2});
+  books.push({title:"نظم المعلومات الإدارية", author:"هالة سمير", cat:"نظم المعلومات", year:"2021", shelf:"B-03", copies:2});
+  books.push({title:"أمن المعلومات وحماية البيانات", author:"سارة حسن", cat:"نظم المعلومات", year:"2018", shelf:"B-07", copies:1});
+  books.push({title:"التجارة الإلكترونية", author:"عمر خالد", cat:"نظم المعلومات", year:"2022", shelf:"C-02", copies:2});
+  books.push({title:"إدارة المشروعات التقنية", author:"ليلى منصور", cat:"نظم المعلومات", year:"2020", shelf:"D-01", copies:3});
+  books.push({title:"شبكات الحاسب والإنترنت", author:"خالد إبراهيم", cat:"نظم المعلومات", year:"2017", shelf:"A-05", copies:2});
+  books.push({title:"نظم دعم القرار", author:"يوسف الشريف", cat:"نظم المعلومات", year:"2016", shelf:"E-09", copies:1});
 
   students.push({name:"مريم محمد", code:"2023001"});
   students.push({name:"أحمد علي", code:"2023002"});
@@ -639,6 +665,38 @@ function show(){
   document.getElementById("n2").innerHTML = availCopies;
   document.getElementById("n3").innerHTML = active;
   document.getElementById("n4").innerHTML = late;
+  drawChart();
+}
+
+function drawChart(){
+  var el = document.getElementById("chart");
+  if(!el){ return; }
+  var total = 0, i;
+  for(i = 0; i < books.length; i++){ if(!books[i].deleted){ total += Number(books[i].copies) || 0; } }
+  var t = todayStr();
+  var active = 0, late = 0;
+  for(i = 0; i < loans.length; i++){
+    if(!loans[i].returned){
+      active++;
+      if(loans[i].due < t){ late++; }
+    }
+  }
+  var avail = total - active;
+  if(avail < 0){ avail = 0; }
+  var rows = [
+    {n:"متاحة", v:avail, c:"linear-gradient(90deg,#16a34a,#4ade80)"},
+    {n:"مستعارة", v:active, c:"linear-gradient(90deg,#5b21b6,#a855f7)"},
+    {n:"متأخرة", v:late, c:"linear-gradient(90deg,#b42318,#ef4444)"}
+  ];
+  var max = total > 0 ? total : 1;
+  var out = "";
+  for(i = 0; i < rows.length; i++){
+    var pct = Math.round(rows[i].v * 100 / max);
+    out += '<div class="crow"><span class="clabel">' + rows[i].n + '</span>' +
+           '<span class="cbar"><span class="cfill" style="width:' + pct + '%;background:' + rows[i].c + '"></span></span>' +
+           '<span class="cval">' + rows[i].v + '</span></div>';
+  }
+  el.innerHTML = out;
 }
 
 setDue();
