@@ -180,6 +180,32 @@ tr:nth-child(even) td{background:#faf8ff}
 var books = JSON.parse(localStorage.getItem("books")) || [];
 var students = JSON.parse(localStorage.getItem("students")) || [];
 var loans = JSON.parse(localStorage.getItem("loans")) || [];
+
+if(localStorage.getItem("seeded") !== "1"){
+  books.push({title:"مقدمة في الخوارزميات", author:"توماس كورمن", cat:"علوم الحاسب", year:"2019", shelf:"A-12", copies:3});
+  books.push({title:"أساسيات البرمجة بلغة بايثون", author:"أحمد سالم", cat:"علوم الحاسب", year:"2021", shelf:"A-14", copies:2});
+  books.push({title:"قواعد البيانات وتصميمها", author:"محمد عبد الله", cat:"نظم المعلومات", year:"2020", shelf:"B-03", copies:2});
+  books.push({title:"شبكات الحاسب", author:"سارة حسن", cat:"هندسة", year:"2018", shelf:"B-07", copies:1});
+  books.push({title:"تاريخ مصر الحديث", author:"يوسف الشريف", cat:"أدب", year:"2017", shelf:"C-02", copies:2});
+  books.push({title:"مبادئ الإدارة", author:"ليلى منصور", cat:"أخرى", year:"2022", shelf:"D-01", copies:3});
+  books.push({title:"الرياضيات المتقطعة", author:"خالد إبراهيم", cat:"علوم", year:"2016", shelf:"A-05", copies:2});
+  books.push({title:"الأدب العربي الحديث", author:"نجيب محفوظ", cat:"أدب", year:"2015", shelf:"E-09", copies:1});
+
+  students.push({name:"مريم محمد", code:"2023001"});
+  students.push({name:"أحمد علي", code:"2023002"});
+  students.push({name:"سلمى يوسف", code:"2023003"});
+  students.push({name:"كريم حسن", code:"2023004"});
+  students.push({name:"نور الدين", code:"2023005"});
+
+  loans.push({book:0, student:0, borrowDate:addDays(todayStr(),-5),  due:addDays(todayStr(),9),  returned:false, returnDate:""});
+  loans.push({book:2, student:1, borrowDate:addDays(todayStr(),-20), due:addDays(todayStr(),-6), returned:false, returnDate:""});
+  loans.push({book:4, student:2, borrowDate:addDays(todayStr(),-30), due:addDays(todayStr(),-16), returned:true, returnDate:addDays(todayStr(),-18)});
+  loans.push({book:1, student:3, borrowDate:addDays(todayStr(),-2),  due:addDays(todayStr(),12), returned:false, returnDate:""});
+  loans.push({book:7, student:4, borrowDate:addDays(todayStr(),-12), due:addDays(todayStr(),-1), returned:false, returnDate:""});
+
+  localStorage.setItem("seeded", "1");
+  save();
+}
 var editB = -1;
 var editS = -1;
 
