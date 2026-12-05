@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة المكتبة</title>
+<style>
+:root{--main:#6d28d9;--dark:#1e1b4b;--accent:#f59e0b}
+*{box-sizing:border-box}
+body{font-family:Tahoma,Arial,sans-serif;margin:0;background:#f5f3ff;color:#1f2937;padding-bottom:74px}
+header{background:linear-gradient(135deg,var(--dark),var(--main));color:#fff;padding:20px 16px;text-align:center}
+header h1{margin:0;font-size:21px}
+header p{margin:6px 0 0;font-size:13px;opacity:.9}
+.stats{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.stat{flex:1 1 40%;background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.stat b{display:block;font-size:24px;color:var(--main)}
+.stat span{font-size:13px;color:#64748b}
+.stat.red b{color:#b91c1c}
+main{padding:0 12px}
+.page{display:none}
+.page.active{display:block}
+.box{background:#fff;padding:16px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.box h2{margin:0 0 10px;font-size:18px;color:var(--main)}
+.box h3{margin:14px 0 6px;font-size:15px;color:var(--dark)}
+input,select{padding:12px;margin:5px 0;width:100%;font-size:16px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc}
+label{font-size:13px;color:#64748b;display:block;margin-top:8px}
+button{padding:12px;margin:6px 0;width:100%;font-size:16px;border:0;border-radius:10px;background:var(--main);color:#fff;font-weight:bold}
+button.red{background:#b91c1c}
+button.ghost{background:#e2e8f0;color:#334155}
+button.small{width:auto;padding:6px 12px;font-size:14px;margin:0}
+ul{padding:0;margin:8px 0}
+li{background:#f1f5f9;margin:6px 0;padding:10px 12px;border-radius:10px;list-style:none;border-right:4px solid #94a3b8}
+li.ok{border-right-color:#16a34a}
+li.no{border-right-color:#f59e0b}
+li.late{color:#b91c1c;font-weight:bold;background:#fee2e2;border-right-color:#b91c1c}
+li.done{border-right-color:#16a34a;background:#f0fdf4}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.btns{display:flex;gap:6px}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+.tabs div{flex:1;text-align:center;padding:13px 2px;font-size:12px;color:#64748b;font-weight:bold}
+.tabs div.active{color:var(--main);border-top:3px solid var(--main);background:#f5f3ff}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{border:1px solid #cbd5e1;padding:6px 5px;text-align:right}
+th{background:#ede9fe;color:#4c1d95;font-size:12px}
+tr:nth-child(even) td{background:#faf8ff}
+.sum{margin-top:10px;font-size:13px;font-weight:bold;color:var(--dark)}
+.phdr{border-bottom:2px solid var(--main);margin-bottom:10px;padding-bottom:6px}
+.phdr h2{margin:0;font-size:17px;color:var(--dark)}
+.phdr p{margin:3px 0 0;font-size:12px;color:#64748b}
+@media print{header,.stats,.tabs,button,input,select,.noprint,#login{display:none!important}.page{display:none!important}#p5{display:block!important}body{background:#fff;padding:0}main{padding:0}.box{box-shadow:none;padding:0;margin:0}}
+.fine{font-size:13px;display:block}
+#login{position:fixed;inset:0;background:linear-gradient(160deg,var(--dark),var(--main));z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
+#login .card{background:#fff;border-radius:18px;padding:24px;width:100%;max-width:380px;text-align:center}
+#login h1{margin:0 0 4px;color:var(--dark);font-size:22px}
+#login p{margin:0 0 14px;color:#64748b;font-size:14px}
+#logout{background:var(--accent);color:#1e1b4b;width:auto;padding:6px 14px;font-size:13px;margin-top:10px}
+.badge{background:#ede9fe;color:var(--main);border-radius:20px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.badge.g{background:#dcfce7;color:#166534}
+.badge.a{background:#fef3c7;color:#92400e}
+.meta{display:block;font-size:12px;color:#64748b;margin-top:3px}
+.tit{font-weight:bold}
+.fakebtn{display:block;text-align:center;padding:12px;margin:6px 0;border-radius:10px;background:#e2e8f0;color:#334155;font-weight:bold;font-size:16px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="login"><div class="card">
+<h1>نظام إدارة المكتبة</h1>
+<p>تسجيل دخول الأدمن</p>
+<input id="user" placeholder="اسم المستخدم">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<button onclick="doLogin()">دخول</button>
+</div></div>
+<header><h1>نظام إدارة المكتبة</h1><p>الكتب والطلاب والاستعارة والسجل والمتأخرات</p><button id="logout" onclick="doLogout()">تسجيل خروج</button></header>
+<div class="stats">
+<div class="stat"><b id="n1">0</b><span>إجمالي النسخ</span></div>
+<div class="stat"><b id="n2">0</b><span>نسخ متاحة</span></div>
+<div class="stat"><b id="n3">0</b><span>مستعارة الآن</span></div>
+<div class="stat red"><b id="n4">0</b><span>متأخرة</span></div>
+</div>
+<main>
+
+<div id="p1" class="page active">
+<div class="box">
+<h2 id="btitle">إدارة الكتب</h2>
+<input id="title" placeholder="اسم الكتاب">
+<input id="author" placeholder="المؤلف">
+<select id="cat"><option>علوم الحاسب</option><option>نظم المعلومات</option><option>هندسة</option><option>علوم</option><option>أدب</option><option>أخرى</option></select>
+<input id="year" type="number" placeholder="سنة النشر">
+<input id="shelf" placeholder="رقم الرف (مثال: A-12)">
+<input id="copies" type="number" value="1" placeholder="عدد النسخ">
+<button id="badd" onclick="addBook()">إضافة كتاب</button>
+<button id="bcancel" class="ghost" style="display:none" onclick="cancelBook()">إلغاء التعديل</button>
+<input id="bsearch" placeholder="بحث عن كتاب" oninput="show()">
+<ul id="list"></ul>
+</div>
+</div>
+
+<div id="p2" class="page">
+<div class="box">
+<h2 id="stitle">إدارة الطلاب</h2>
+<input id="sname" placeholder="اسم الطالب">
+<input id="scode" placeholder="كود الطالب">
+<button id="sadd" onclick="addStudent()">إضافة طالب</button>
+<button id="scancel" class="ghost" style="display:none" onclick="cancelStudent()">إلغاء التعديل</button>
+<input id="ssearch" placeholder="بحث عن طالب" oninput="show()">
+<ul id="slist"></ul>
+</div>
+</div>
+
+<div id="p3" class="page">
+<div class="box">
+<h2>استعارة كتاب</h2>
+<select id="bsel"></select>
+<select id="ssel"></select>
+<label>مدة الاستعارة (أيام)</label>
+<input id="days" type="number" value="14" oninput="setDue()">
+<label>موعد الإرجاع</label>
+<input id="due" type="date">
+<button onclick="borrow()">تسجيل الاستعارة</button>
+</div>
+<div class="box">
+<h2>الكتب المستعارة حاليا</h2>
+<ul id="blist"></ul>
+</div>
+</div>
+
+<div id="p4" class="page">
+<div class="box">
+<h2>سجل الاستعارات</h2>
+<p style="font-size:13px;color:#64748b;margin:0 0 8px">كل الاستعارات، الأحدث الأول.</p>
+<input id="lsearch" placeholder="بحث في السجل (اسم كتاب أو طالب)" oninput="show()">
+<ul id="hlist"></ul>
+</div>
+<div class="box">
+<h2>النسخة الاحتياطية</h2>
+<p style="font-size:13px;color:#64748b;margin:0 0 8px">احفظي بياناتك في ملف على الموبايل، وتقدري ترجعيها في أي وقت أو على أي جهاز تاني.</p>
+<button onclick="exportData()">تصدير نسخة احتياطية</button>
+<label class="fakebtn" for="impFile">استرجاع نسخة احتياطية</label>
+<input type="file" id="impFile" accept=".json,application/json" onchange="importData(this)" style="display:none">
+</div>
+</div>
+
+<div id="p5" class="page">
+<div class="box noprint">
+<h2>التقارير</h2>
+<select id="rtype" onchange="renderReport()">
+<option value="books">تقرير الكتب</option>
+<option value="students">تقرير الطلاب</option>
+<option value="active">الاستعارات الحالية</option>
+<option value="late">المتأخرات والغرامات</option>
+<option value="all">كل الاستعارات</option>
+</select>
+<button onclick="window.print()">طباعة التقرير</button>
+<button class="ghost" onclick="exportCSV()">تصدير تقرير إكسل (CSV)</button>
+<p style="font-size:12px;color:#64748b;margin:6px 0 0">الطباعة بتطلع الورقة من غير أزرار ولا قوائم. وملف الإكسل بيفتح في Excel أو Google Sheets.</p>
+</div>
+<div class="box">
+<div class="phdr"><h2>نظام إدارة المكتبة</h2><p id="pmeta"></p></div>
+<div id="pbody"></div>
+<div class="sum" id="psum"></div>
+</div>
+</div>
+
+</main>
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:60;padding:14px;overflow:auto">
+<div style="background:#fff;border-radius:16px;padding:16px;max-width:560px;margin:30px auto">
+<div class="line"><h3 id="mtitle" style="margin:0;color:var(--dark)"></h3><button class="small ghost" onclick="closeModal()">إغلاق</button></div>
+<div id="mbody"></div>
+</div>
+</div>
+<div class="tabs">
+<div id="t1" class="active" onclick="go(1)">الكتب</div>
+<div id="t2" onclick="go(2)">الطلاب</div>
+<div id="t3" onclick="go(3)">الاستعارة</div>
+<div id="t4" onclick="go(4)">السجل</div>
+<div id="t5" onclick="go(5)">التقارير</div>
+</div>
+<script>
+var books = JSON.parse(localStorage.getItem("books")) || [];
+var students = JSON.parse(localStorage.getItem("students")) || [];
+var loans = JSON.parse(localStorage.getItem("loans")) || [];
+var editB = -1;
+var editS = -1;
+
+for(var i0=0;i0<books.length;i0++){
+  if(!books[i0].copies || books[i0].copies < 1){ books[i0].copies = 1; }
+}
+for(var i1=0;i1<loans.length;i1++){
+  if(!loans[i1].borrowDate){ loans[i1].borrowDate = ""; }
+  if(!loans[i1].returnDate){ loans[i1].returnDate = ""; }
+}
+
+function pad(n){ return n < 10 ? "0" + n : "" + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function addDays(s, n){ var d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+function diffDays(a, b){ return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
+function fmt(s){ if(!s){ return "-"; } var p = s.split("-"); if(p.length !== 3){ return s; } return p[2] + "/" + p[1] + "/" + p[0]; }
+
+function doLogin(){
+  var u = document.getElementById("user").value;
+  var p = document.getElementById("pass").value;
+  if(u === "admin" && p === "admin123"){
+    sessionStorage.setItem("in", "1");
+    document.getElementById("login").style.display = "none";
+  } else { alert("اسم المستخدم أو كلمة المرور غير صحيحة"); }
+}
+function doLogout(){
+  sessionStorage.removeItem("in");
+  document.getElementById("pass").value = "";
+  document.getElementById("login").style.display = "flex";
+}
+if(sessionStorage.getItem("in") === "1"){ document.getElementById("login").style.display = "none"; }
+
+function save(){
+  localStorage.setItem("books", JSON.stringify(books));
+  localStorage.setItem("students", JSON.stringify(students));
+  localStorage.setItem("loans", JSON.stringify(loans));
+}
+function go(n){
+  for(var i=1;i<=5;i++){
+    document.getElementById("p"+i).className = (i===n) ? "page active" : "page";
+    document.getElementById("t"+i).className = (i===n) ? "active" : "";
+  }
+  window.scrollTo(0,0);
+}
+function setDue(){
+  var d = Number(document.getElementById("days").value);
+  if(!d || d < 1){ d = 14; }
+  document.getElementById("due").value = addDays(todayStr(), d);
+}
+
+function addBook(){
+  var t = document.getElementById("title").value;
+  var a = document.getElementById("author").value;
+  var c = Number(document.getElementById("copies").value) || 1;
+  if(c < 1){ c = 1; }
+  if(t === ""){ alert("اكتبي اسم الكتاب"); return; }
+  if(editB > -1){
+    var bk = books[editB];
+    var borrowed = borrowedCount(editB);
+    if(c < borrowed){ alert("الكتاب عليه " + borrowed + " نسخة مستعارة، مينفعش عدد النسخ يقل عن كده"); return; }
+    bk.title = t; bk.author = a;
+    bk.cat = document.getElementById("cat").value;
+    bk.year = document.getElementById("year").value;
+    bk.shelf = document.getElementById("shelf").value;
+    bk.copies = c;
+    editB = -1;
+    document.getElementById("btitle").innerHTML = "إدارة الكتب";
+    document.getElementById("badd").innerHTML = "إضافة كتاب";
+    document.getElementById("bcancel").style.display = "none";
+  } else {
+    books.push({title:t, author:a, cat:document.getElementById("cat").value, year:document.getElementById("year").value, shelf:document.getElementById("shelf").value, copies:c});
+  }
+  save(); show(); clearBook();
+}
+function clearBook(){
+  document.getElementById("title").value = "";
+  document.getElementById("author").value = "";
+  document.getElementById("year").value = "";
+  document.getElementById("shelf").value = "";
+  document.getElementById("copies").value = "1";
+}
+function editBook(i){
+  var b = books[i];
+  document.getElementById("title").value = b.title;
+  document.getElementById("author").value = b.author || "";
+  document.getElementById("cat").value = b.cat || "أخرى";
+  document.getElementById("year").value = b.year || "";
+  document.getElementById("shelf").value = b.shelf || "";
+  document.getElementById("copies").value = b.copies;
+  editB = i;
+  document.getElementById("btitle").innerHTML = "تعديل كتاب: " + b.title;
+  document.getElementById("badd").innerHTML = "حفظ التعديل";
+  document.getElementById("bcancel").style.display = "block";
+  go(1);
+  window.scrollTo(0,0);
+}
+function cancelBook(){
+  editB = -1;
+  clearBook();
+  document.getElementById("btitle").innerHTML = "إدارة الكتب";
+  document.getElementById("badd").innerHTML = "إضافة كتاب";
+  document.getElementById("bcancel").style.display = "none";
+}
+function delBook(i){
+  if(borrowedCount(i) > 0){ alert("الكتاب مستعار، سجلي إرجاعه الأول"); return; }
+  if(!confirm("حذف الكتاب؟")){ return; }
+  books[i].deleted = true;
+  if(editB === i){ cancelBook(); }
+  save(); show();
+}
+
+function addStudent(){
+  var n = document.getElementById("sname").value;
+  var c = document.getElementById("scode").value;
+  if(n === "" || c === ""){ alert("اكتبي الاسم والكود"); return; }
+  if(editS > -1){
+    students[editS].name = n;
+    students[editS].code = c;
+    editS = -1;
+    document.getElementById("stitle").innerHTML = "إدارة الطلاب";
+    document.getElementById("sadd").innerHTML = "إضافة طالب";
+    document.getElementById("scancel").style.display = "none";
+  } else {
+    students.push({name:n, code:c});
+  }
+  save(); show();
+  document.getElementById("sname").value = "";
+  document.getElementById("scode").value = "";
+}
+function editStudent(j){
+  students[j].deleted = students[j].deleted || false;
+  document.getElementById("sname").value = students[j].name;
+  document.getElementById("scode").value = students[j].code;
+  editS = j;
+  document.getElementById("stitle").innerHTML = "تعديل طالب: " + students[j].name;
+  document.getElementById("sadd").innerHTML = "حفظ التعديل";
+  document.getElementById("scancel").style.display = "block";
+  go(2);
+  window.scrollTo(0,0);
+}
+function cancelStudent(){
+  editS = -1;
+  document.getElementById("sname").value = "";
+  document.getElementById("scode").value = "";
+  document.getElementById("stitle").innerHTML = "إدارة الطلاب";
+  document.getElementById("sadd").innerHTML = "إضافة طالب";
+  document.getElementById("scancel").style.display = "none";
+}
+function delStudent(j){
+  for(var k=0;k<loans.length;k++){
+    if(loans[k].student === j && !loans[k].returned){ alert("الطالب عنده كتاب مستعار"); return; }
+  }
+  if(!confirm("حذف الطالب؟")){ return; }
+  students[j].deleted = true;
+  if(editS === j){ cancelStudent(); }
+  save(); show();
+}
+
+function borrowedCount(i){
+  var c = 0;
+  for(var k=0;k<loans.length;k++){
+    if(loans[k].book === i && !loans[k].returned){ c++; }
+  }
+  return c;
+}
+function borrow(){
+  var b = document.getElementById("bsel").value;
+  var s = document.getElementById("ssel").value;
+  var d = document.getElementById("due").value;
+  if(b === "" || s === "" || d === ""){ alert("اختاري الكتاب والطالب والموعد"); return; }
+  var bi = Number(b);
+  if(borrowedCount(bi) >= books[bi].copies){ alert("كل نسخ الكتاب مستعارة"); return; }
+  loans.push({book:bi, student:Number(s), borrowDate:todayStr(), due:d, returned:false, returnDate:""});
+  save(); show();
+  alert("تم تسجيل الاستعارة. موعد الإرجاع: " + fmt(d));
+}
+function renew(k){
+  var base = loans[k].due < todayStr() ? todayStr() : loans[k].due;
+  loans[k].due = addDays(base, 14);
+  save(); show();
+  alert("تم التجديد. موعد الإرجاع الجديد: " + fmt(loans[k].due));
+}
+function studentLoans(j){
+  var c = 0;
+  for(var k=0;k<loans.length;k++){
+    if(loans[k].student === j && !loans[k].returned){ c++; }
+  }
+  return c;
+}
+function exportData(){
+  var d = {books:books, students:students, loans:loans};
+  var blob = new Blob([JSON.stringify(d, null, 2)], {type:"application/json"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "library-backup-" + todayStr() + ".json";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function importData(inp){
+  var f = inp.files[0];
+  if(!f){ return; }
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var d = JSON.parse(r.result);
+      if(!d.books || !d.students || !d.loans){ alert("الملف مش نسخة احتياطية صحيحة"); return; }
+      if(!confirm("استبدال كل البيانات الحالية بالنسخة دي؟")){ return; }
+      books = d.books; students = d.students; loans = d.loans;
+      for(var i=0;i<books.length;i++){ if(!books[i].copies || books[i].copies < 1){ books[i].copies = 1; } }
+      save(); show();
+      alert("تم استرجاع النسخة الاحتياطية");
+    } catch(e){ alert("الملف مش صالح"); }
+  };
+  r.readAsText(f);
+  inp.value = "";
+}
+function giveBack(k){
+  loans[k].returned = true;
+  loans[k].returnDate = todayStr();
+  save(); show();
+}
+
+function tbl(headers, rows){
+  var h = "<table><thead><tr>";
+  for(var i=0;i<headers.length;i++){ h += "<th>" + headers[i] + "</th>"; }
+  h += "</tr></thead><tbody>";
+  if(rows.length === 0){ h += "<tr><td colspan='" + headers.length + "'>لا توجد بيانات</td></tr>"; }
+  for(var r=0;r<rows.length;r++){
+    h += "<tr>";
+    for(var c=0;c<rows[r].length;c++){ h += "<td>" + rows[r][c] + "</td>"; }
+    h += "</tr>";
+  }
+  return h + "</tbody></table>";
+}
+var lastHead = [];
+var lastRows = [];
+var lastTitle = "";
+function exportCSV(){
+  var out = [];
+  out.push([lastTitle]);
+  out.push([]);
+  out.push(lastHead);
+  for(var i=0;i<lastRows.length;i++){
+    var r = [];
+    for(var c=0;c<lastRows[i].length;c++){
+      var v = String(lastRows[i][c]).replace(/"/g, '""');
+      if(v.indexOf(",") > -1 || v.indexOf('"') > -1){ v = '"' + v + '"'; }
+      r.push(v);
+    }
+    out.push(r);
+  }
+  var lines = [];
+  for(var a=0;a<out.length;a++){ lines.push(out[a].join(",")); }
+  var csv = "\ufeff" + lines.join("\r\n");
+  var blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  var link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "library-report-" + todayStr() + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  setTimeout(function(){ URL.revokeObjectURL(link.href); link.remove(); }, 1500);
+}
+function closeModal(){ document.getElementById("modal").style.display = "none"; }
+function studentHistory(j){
+  var rows = [];
+  for(var k=loans.length-1;k>=0;k--){
+    var L = loans[k];
+    if(L.student !== j){ continue; }
+    var st = L.returned ? "مرتجع" : (L.due < todayStr() ? "متأخر" : "مع الطالب");
+    rows.push([rows.length+1, books[L.book] ? books[L.book].title : "-", fmt(L.borrowDate), fmt(L.due), L.returned ? fmt(L.returnDate) : "-", st]);
+  }
+  document.getElementById("mtitle").innerHTML = "سجل الطالب: " + students[j].name;
+  document.getElementById("mbody").innerHTML = tbl(["م","الكتاب","استعار","الإرجاع المطلوب","تاريخ الإرجاع","الحالة"], rows);
+  document.getElementById("modal").style.display = "block";
+}
+function renderReport(){
+  var type = document.getElementById("rtype").value;
+  var today = todayStr();
+  var head = [];
+  var rows = [];
+  var foot = "";
+  var title = "";
+  var i, k, free, days, fine;
+  if(type === "books"){
+    title = "تقرير الكتب";
+    head = ["م","العنوان","المؤلف","التصنيف","السنة","الرف","النسخ","المتاح"];
+    var tc = 0, ta = 0;
+    for(i=0;i<books.length;i++){
+      if(books[i].deleted){ continue; }
+      free = books[i].copies - borrowedCount(i);
+      tc += books[i].copies; ta += free;
+      rows.push([rows.length+1, books[i].title, books[i].author || "-", books[i].cat || "-", books[i].year || "-", books[i].shelf || "-", books[i].copies, free]);
+    }
+    foot = "عدد العناوين: " + rows.length + " - إجمالي النسخ: " + tc + " - المتاح: " + ta;
+  } else if(type === "students"){
+    title = "تقرير الطلاب";
+    head = ["م","اسم الطالب","الكود","كتب مستعارة حاليا"];
+    for(i=0;i<students.length;i++){
+      if(students[i].deleted){ continue; }
+      rows.push([rows.length+1, students[i].name, students[i].code, studentLoans(i)]);
+    }
+    foot = "عدد الطلاب: " + rows.length;
+  } else if(type === "active"){
+    title = "تقرير الاستعارات الحالية";
+    head = ["م","الكتاب","الطالب","تاريخ الاستعارة","موعد الإرجاع","الحالة"];
+    for(k=0;k<loans.length;k++){
+      if(loans[k].returned){ continue; }
+      var stt = loans[k].due < today ? ("متأخر " + diffDays(loans[k].due, today) + " يوم") : "في الميعاد";
+      rows.push([rows.length+1, books[loans[k].book] ? books[loans[k].book].title : "-", students[loans[k].student] ? students[loans[k].student].name : "-", fmt(loans[k].borrowDate), fmt(loans[k].due), stt]);
+    }
+    foot = "عدد الاستعارات الحالية: " + rows.length;
+  } else if(type === "late"){
+    title = "تقرير المتأخرات";
+    head = ["م","الكتاب","الطالب","موعد الإرجاع","أيام التأخير","الغرامة (جنيه)"];
+    var tot = 0;
+    for(k=0;k<loans.length;k++){
+      if(loans[k].returned){ continue; }
+      if(loans[k].due >= today){ continue; }
+      days = diffDays(loans[k].due, today);
+      fine = days * 5;
+      tot += fine;
+      rows.push([rows.length+1, books[loans[k].book] ? books[loans[k].book].title : "-", students[loans[k].student] ? students[loans[k].student].name : "-", fmt(loans[k].due), days, fine]);
+    }
+    foot = "عدد المتأخرات: " + rows.length + " - إجمالي الغرامات: " + tot + " جنيه (5 جنيه عن كل يوم)";
+  } else {
+    title = "كل الاستعارات";
+    head = ["م","الكتاب","الطالب","استعار","الإرجاع المطلوب","تاريخ الإرجاع","الحالة"];
+    for(k=loans.length-1;k>=0;k--){
+      var L = loans[k];
+      var st2 = L.returned ? "مرتجع" : (L.due < today ? "متأخر" : "مع الطالب");
+      rows.push([rows.length+1, books[L.book] ? books[L.book].title : "-", students[L.student] ? students[L.student].name : "-", fmt(L.borrowDate), fmt(L.due), L.returned ? fmt(L.returnDate) : "-", st2]);
+    }
+    foot = "إجمالي الاستعارات: " + rows.length;
+  }
+  lastHead = head; lastRows = rows; lastTitle = title;
+  document.getElementById("pmeta").innerHTML = title + " - بتاريخ " + fmt(today);
+  document.getElementById("pbody").innerHTML = tbl(head, rows);
+  document.getElementById("psum").innerHTML = foot;
+}
+function show(){
+  var today = todayStr();
+
+  var q = document.getElementById("bsearch").value;
+  var h = "";
+  var bo = "";
+  var totalCopies = 0;
+  var availCopies = 0;
+  for(var i=0;i<books.length;i++){
+    if(books[i].deleted){ continue; }
+    var used = borrowedCount(i);
+    var free = books[i].copies - used;
+    totalCopies += books[i].copies;
+    availCopies += free;
+    if(free > 0){ bo += "<option value='" + i + "'>" + books[i].title + " (" + free + " متاح)</option>"; }
+    var txt = books[i].title + " " + books[i].author + " " + (books[i].cat || "");
+    if(q !== "" && txt.indexOf(q) === -1){ continue; }
+    var cls = free > 0 ? "ok" : "no";
+    var badge = free > 0 ? "<span class='badge g'>" + free + " من " + books[i].copies + " متاح</span>" : "<span class='badge a'>كله مستعار</span>";
+    h += "<li class='" + cls + "'><div class='line'><div><span class='tit'>" + books[i].title + "</span><span class='meta'>" + books[i].author + " | " + (books[i].cat || "-") + " | " + (books[i].year || "-") + " | رف " + (books[i].shelf || "-") + " | " + books[i].copies + " نسخة</span></div><div class='btns'>" + badge + "<button class='small ghost' onclick='editBook(" + i + ")'>تعديل</button><button class='small red' onclick='delBook(" + i + ")'>حذف</button></div></div></li>";
+  }
+  document.getElementById("list").innerHTML = h === "" ? "<li>لا توجد كتب</li>" : h;
+  document.getElementById("bsel").innerHTML = "<option value=''>اختاري الكتاب</option>" + bo;
+
+  var q2 = document.getElementById("ssearch").value;
+  var s = "";
+  var so = "";
+  for(var j=0;j<students.length;j++){
+    if(students[j].deleted){ continue; }
+    so += "<option value='" + j + "'>" + students[j].name + "</option>";
+    var txt2 = students[j].name + " " + students[j].code;
+    if(q2 !== "" && txt2.indexOf(q2) === -1){ continue; }
+    s += "<li><div class='line'><div><span class='tit'>" + students[j].name + "</span><span class='meta'>كود: " + students[j].code + " | " + (studentLoans(j) > 0 ? "عنده " + studentLoans(j) + " كتاب" : "مفيش استعارات") + "</span></div><div class='btns'><button class='small ghost' onclick='studentHistory(" + j + ")'>سجل</button><button class='small ghost' onclick='editStudent(" + j + ")'>تعديل</button><button class='small red' onclick='delStudent(" + j + ")'>حذف</button></div></div></li>";
+  }
+  document.getElementById("slist").innerHTML = s === "" ? "<li>لا يوجد طلاب</li>" : s;
+  document.getElementById("ssel").innerHTML = "<option value=''>اختاري الطالب</option>" + so;
+
+  var bl = "";
+  var ol = "";
+  var active = 0;
+  var late = 0;
+  var total = 0;
+  for(var k=0;k<loans.length;k++){
+    if(loans[k].returned){ continue; }
+    active++;
+    var line = books[loans[k].book].title + " - " + students[loans[k].student].name + " - الإرجاع: " + fmt(loans[k].due);
+    bl += "<li><div class='line'><div>" + line + "</div><div class='btns'><button class='small ghost' onclick='renew(" + k + ")'>تجديد</button><button class='small' onclick='giveBack(" + k + ")'>إرجاع</button></div></div></li>";
+    if(loans[k].due < today){
+      late++;
+      var days = diffDays(loans[k].due, today);
+      var fine = days * 5;
+      total += fine;
+    }
+  }
+  document.getElementById("blist").innerHTML = bl === "" ? "<li>لا توجد استعارات حاليا</li>" : bl;
+  renderReport();
+
+  var q3 = document.getElementById("lsearch").value;
+  var hl = "";
+  var shown = 0;
+  for(var m=loans.length-1;m>=0;m--){
+    var L = loans[m];
+    var bt = books[L.book] ? books[L.book].title : "كتاب محذوف";
+    var st = students[L.student] ? students[L.student].name : "طالب محذوف";
+    if(q3 !== "" && (bt + " " + st).indexOf(q3) === -1){ continue; }
+    shown++;
+    var cls2 = "no";
+    var stat = "<span class='badge a'>مع الطالب</span>";
+    if(L.returned){
+      cls2 = "done";
+      stat = "<span class='badge g'>مرتجع " + fmt(L.returnDate) + "</span>";
+    } else if(L.due < today){
+      cls2 = "late";
+      stat = "<span class='badge a'>متأخر</span>";
+    }
+    hl += "<li class='" + cls2 + "'><div><span class='tit'>" + bt + "</span><span class='meta'>" + st + " | استعار: " + fmt(L.borrowDate) + " | الإرجاع المطلوب: " + fmt(L.due) + "</span></div><div class='line' style='margin-top:6px'>" + stat + "</div></li>";
+  }
+  document.getElementById("hlist").innerHTML = shown === 0 ? "<li>السجل فاضي</li>" : hl;
+
+  document.getElementById("n1").innerHTML = totalCopies;
+  document.getElementById("n2").innerHTML = availCopies;
+  document.getElementById("n3").innerHTML = active;
+  document.getElementById("n4").innerHTML = late;
+}
+
+setDue();
+show();
+</script>
+</body>
+</html>
