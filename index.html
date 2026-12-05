@@ -69,8 +69,9 @@ tr:nth-child(even) td{background:#faf8ff}
 <input id="user" placeholder="اسم المستخدم">
 <input id="pass" type="password" placeholder="كلمة المرور">
 <button onclick="doLogin()">دخول</button>
+<p style="margin:12px 0 0;cursor:pointer;color:#6d28d9;font-weight:bold;font-size:14px" onclick="closeLogin()">رجوع للنظام</p>
 </div></div>
-<header><h1>نظام إدارة المكتبة</h1><p>الكتب والطلاب والاستعارة والسجل والمتأخرات</p><button id="logout" onclick="doLogout()">تسجيل خروج</button></header>
+<header><h1>نظام إدارة المكتبة</h1><p>الكتب والطلاب والاستعارة والسجل والمتأخرات</p><button id="logout" onclick="toggleAuth()">دخول الأدمن</button></header>
 <div class="stats">
 <div class="stat"><b id="n1">0</b><span>إجمالي النسخ</span></div>
 <div class="stat"><b id="n2">0</b><span>نسخ متاحة</span></div>
@@ -202,14 +203,24 @@ function doLogin(){
   if(u === "admin" && p === "admin123"){
     sessionStorage.setItem("in", "1");
     document.getElementById("login").style.display = "none";
+    document.getElementById("logout").textContent = "تسجيل خروج";
   } else { alert("اسم المستخدم أو كلمة المرور غير صحيحة"); }
 }
 function doLogout(){
   sessionStorage.removeItem("in");
   document.getElementById("pass").value = "";
+  document.getElementById("logout").textContent = "دخول الأدمن";
   document.getElementById("login").style.display = "flex";
 }
-if(sessionStorage.getItem("in") === "1"){ document.getElementById("login").style.display = "none"; }
+function closeLogin(){
+  document.getElementById("login").style.display = "none";
+}
+function toggleAuth(){
+  if(sessionStorage.getItem("in") === "1"){ doLogout(); }
+  else { document.getElementById("login").style.display = "flex"; }
+}
+document.getElementById("login").style.display = "none";
+if(sessionStorage.getItem("in") === "1"){ document.getElementById("logout").textContent = "تسجيل خروج"; }
 
 function save(){
   localStorage.setItem("books", JSON.stringify(books));
